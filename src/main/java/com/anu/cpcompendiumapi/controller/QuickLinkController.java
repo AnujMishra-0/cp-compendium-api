@@ -12,44 +12,25 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/links")
-// We use the global WebConfig (WebConfig.java) for CORS,
-// so we don't need the @CrossOrigin annotation here.
 public class QuickLinkController {
 
     @Autowired
     private QuickLinkService quickLinkService;
 
-    /**
-     * GET /api/links
-     * Fetches all quick links.
-     * Mapped to API Doc 2.1
-     */
     @GetMapping
-    public List<QuickLink> getAllLinks() {
-        return quickLinkService.getAllLinks();
+    public List<QuickLink> getAllLinks(@RequestHeader("X-User-Id") Long userId) {
+        return quickLinkService.getAllLinks(userId);
     }
 
-    /**
-     * POST /api/links
-     * Creates a new quick link from a DTO.
-     * Mapped to API Doc 2.2
-     */
     @PostMapping
-    public ResponseEntity<QuickLink> createLink(@RequestBody QuickLinkRequestDTO dto) {
-        QuickLink newLink = quickLinkService.createLink(dto);
-        // Return 201 Created status with the new link in the body
+    public ResponseEntity<QuickLink> createLink(@RequestHeader("X-User-Id") Long userId, @RequestBody QuickLinkRequestDTO dto) {
+        QuickLink newLink = quickLinkService.createLink(userId, dto);
         return new ResponseEntity<>(newLink, HttpStatus.CREATED);
     }
 
-    /**
-     * DELETE /api/links/{id}
-     * Deletes a quick link by its ID.
-     * Mapped to API Doc 2.3
-     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteLink(@PathVariable Long id) {
         quickLinkService.deleteLink(id);
-        // Return 204 No Content status
         return ResponseEntity.noContent().build();
     }
 }

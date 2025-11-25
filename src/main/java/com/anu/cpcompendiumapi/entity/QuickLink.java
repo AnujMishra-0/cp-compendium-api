@@ -12,6 +12,10 @@ public class QuickLink {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // --- NEW: Link to User ---
+    @Column(nullable = false)
+    private Long userId;
+
     private String name;
     private String url;
 

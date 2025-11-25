@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.Instant;
 import java.time.LocalDate;
 
-@Data // Lombok: auto-generates getters, setters, toString, etc.
+@Data
 @Entity
 @Table(name = "problems")
 public class Problem {
@@ -13,6 +13,10 @@ public class Problem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // --- NEW: Link to User ---
+    @Column(nullable = false)
+    private Long userId;
 
     private String name;
     private String url;
@@ -22,16 +26,14 @@ public class Problem {
     @Column(nullable = true)
     private Integer rating;
 
-    @Lob // Large Object, for longer text
+    @Lob
     @Column(nullable = true, columnDefinition="TEXT")
     private String remarks;
 
     @Column(nullable = true)
     private String submissionLink;
 
-    // We will set this in the service layer
     private Instant addedAt;
-
     private int revisionLevel;
 
     @Column(nullable = true)

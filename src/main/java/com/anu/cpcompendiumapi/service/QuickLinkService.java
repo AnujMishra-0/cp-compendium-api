@@ -15,12 +15,13 @@ public class QuickLinkService {
     @Autowired
     private QuickLinkRepository quickLinkRepository;
 
-    public List<QuickLink> getAllLinks() {
-        return quickLinkRepository.findAll();
+    public List<QuickLink> getAllLinks(Long userId) {
+        return quickLinkRepository.findByUserId(userId);
     }
 
-    public QuickLink createLink(QuickLinkRequestDTO dto) {
+    public QuickLink createLink(Long userId, QuickLinkRequestDTO dto) {
         QuickLink link = new QuickLink();
+        link.setUserId(userId);
         link.setName(dto.getName());
         link.setUrl(dto.getUrl());
         link.setLogoSvg(dto.getLogoSvg());
