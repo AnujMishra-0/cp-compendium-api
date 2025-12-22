@@ -2,7 +2,6 @@ package com.anu.cpcompendiumapi.dto;
 
 import lombok.Data;
 
-// This DTO matches the fields the user sends when *creating* a problem
 @Data
 public class ProblemRequestDTO {
     private String name;
@@ -12,4 +11,9 @@ public class ProblemRequestDTO {
     private Integer rating;
     private String remarks;
     private String submissionLink;
+    
+    // --- NEW FIELDS ---
+    private String editorialUrl;
+    private String imageUrl;
+    private boolean skipRevision;
 }

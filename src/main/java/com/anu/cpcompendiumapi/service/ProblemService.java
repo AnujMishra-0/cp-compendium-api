@@ -21,14 +21,13 @@ public class ProblemService {
 
     private static final int[] SR_INTERVALS_DAYS = {2, 3, 5, 7, 11, 20, 30};
 
-    // Fetch only problems for this user
     public List<Problem> getAllProblems(Long userId) {
         return problemRepository.findByUserId(userId);
     }
 
     public Problem createProblem(Long userId, ProblemRequestDTO dto) {
         Problem problem = mapDtoToNewProblem(dto);
-        problem.setUserId(userId); // Set the owner
+        problem.setUserId(userId);
         return problemRepository.save(problem);
     }
 
@@ -47,10 +46,6 @@ public class ProblemService {
         Problem problem = problemRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Problem not found with id: " + id));
 
-        // Simple security check: ensure user owns the problem
-        // (In a real app, we'd check this context more strictly)
-        // For this primitive version, we assume the ID passed is correct.
-
         problem.setName(problemDetails.getName());
         problem.setUrl(problemDetails.getUrl());
         problem.setSource(problemDetails.getSource());
@@ -58,8 +53,20 @@ public class ProblemService {
         problem.setRating(problemDetails.getRating());
         problem.setRemarks(problemDetails.getRemarks());
         problem.setSubmissionLink(problemDetails.getSubmissionLink());
+        
+        // --- UPDATED FOR NEW FIELDS ---
+        problem.setEditorialUrl(problemDetails.getEditorialUrl());
+        problem.setImageUrl(problemDetails.getImageUrl());
+        problem.setSkipRevision(problemDetails.isSkipRevision());
+        
         problem.setRevisionLevel(problemDetails.getRevisionLevel());
-        problem.setNextRevisionDate(problemDetails.getNextRevisionDate());
+        
+        // Logic check: if skipRevision is toggled during an update
+        if (problemDetails.isSkipRevision()) {
+            problem.setNextRevisionDate(null);
+        } else {
+            problem.setNextRevisionDate(problemDetails.getNextRevisionDate());
+        }
 
         return problemRepository.save(problem);
     }
@@ -80,9 +87,22 @@ public class ProblemService {
         problem.setRating(dto.getRating());
         problem.setRemarks(dto.getRemarks());
         problem.setSubmissionLink(dto.getSubmissionLink());
+        
+        // --- NEW FIELDS ---
+        problem.setEditorialUrl(dto.getEditorialUrl());
+        problem.setImageUrl(dto.getImageUrl());
+        problem.setSkipRevision(dto.isSkipRevision());
+        
         problem.setAddedAt(Instant.now());
         problem.setRevisionLevel(0);
-        problem.setNextRevisionDate(getNextRevisionDate(0, LocalDate.now()));
+        
+        // --- SRS LOGIC UPDATE ---
+        if (dto.isSkipRevision()) {
+            problem.setNextRevisionDate(null);
+        } else {
+            problem.setNextRevisionDate(getNextRevisionDate(0, LocalDate.now()));
+        }
+        
         return problem;
     }
 

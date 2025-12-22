@@ -14,7 +14,6 @@ public class Problem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // --- NEW: Link to User ---
     @Column(nullable = false)
     private Long userId;
 
@@ -32,6 +31,16 @@ public class Problem {
 
     @Column(nullable = true)
     private String submissionLink;
+
+    // --- NEW FIELDS ---
+    @Column(nullable = true)
+    private String editorialUrl;
+
+    @Column(nullable = true)
+    private String imageUrl;
+
+    @Column(nullable = false)
+    private boolean skipRevision = false; 
 
     private Instant addedAt;
     private int revisionLevel;
